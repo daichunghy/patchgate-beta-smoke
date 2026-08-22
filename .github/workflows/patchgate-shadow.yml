@@ -14,8 +14,8 @@ jobs:
     name: Review-Readiness Shadow Gate
     runs-on: ubuntu-latest
     steps:
-      - name: PatchGate beta shadow gate (runbook reference)
-        uses: daichunghy/patchgate@edab0ece5dd404bbe05cd349d60d9ccb190b57c8
+      - name: PatchGate beta shadow gate
+        uses: daichunghy/patchgate@a22812b6b802a31786a9607648b978031bd82e7b
         with:
           fail-on: never
           create-check-run: true
