@@ -1,0 +1,12 @@
+version: 1
+
+issue_linkage:
+  required: false
+
+reviewability:
+  mode: advisory
+  budgets:
+    max_files: 50
+    max_ownership_domains: 3
+    max_generated_files: 10
+    max_boundaries: 2
