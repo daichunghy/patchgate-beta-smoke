@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: PatchGate beta shadow gate
-        uses: daichunghy/patchgate@a22812b6b802a31786a9607648b978031bd82e7b
+        uses: daichunghy/patchgate@d8c67a848a95d456707e6c580a43e4e56e6071a0
         with:
           fail-on: never
           create-check-run: true
