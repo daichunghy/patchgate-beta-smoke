@@ -49,9 +49,9 @@ jobs:
           })().catch(error => { console.error(error.message); process.exitCode = 1; });
           EOF
           node "$RUNNER_TEMP/patchgate-check-probe.cjs" before
-      - name: Run the verified security candidate in shadow mode
+      - name: Run the duplicate-delivery fix candidate in shadow mode
         id: patchgate
-        uses: daichunghy/patchgate@2797d3e10a1eed4bc70e48ff696ed8e2dde1d1aa
+        uses: daichunghy/patchgate@6346f782bf973b4145817756e76933dcfafb425c
         with:
           fail-on: never
           create-check-run: true

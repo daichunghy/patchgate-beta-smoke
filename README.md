@@ -2,9 +2,9 @@
 
 Maintainer-owned consumer smoke repository, not an external pilot.
 
-This proposed smoke uses the exact security-fix candidate commit
-[`2797d3e10a1eed4bc70e48ff696ed8e2dde1d1aa`](https://github.com/daichunghy/patchgate/commit/2797d3e10a1eed4bc70e48ff696ed8e2dde1d1aa)
-from [PatchGate PR #87](https://github.com/daichunghy/patchgate/pull/87).
+This proposed smoke uses the exact same-head delivery fix candidate commit
+[`6346f782bf973b4145817756e76933dcfafb425c`](https://github.com/daichunghy/patchgate/commit/6346f782bf973b4145817756e76933dcfafb425c)
+from [PatchGate PR #92](https://github.com/daichunghy/patchgate/pull/92).
 It is not a published release or an adoption claim.
 
 ## Acceptance
@@ -15,6 +15,7 @@ It is not a published release or an adoption claim.
   secret, and no change to required checks.
 - Because the default token cannot read Administration data, an incomplete
   native-control snapshot must yield `evidence_missing` rather than readiness.
+- Run the same workflow twice and require exactly one Check Run across attempts.
 - Inspect the resulting Check Run on the exact PR head SHA; a neutral result
   is expected for snapshot rejection. A passing workflow alone does not prove
   Check Run delivery or a complete receipt.
