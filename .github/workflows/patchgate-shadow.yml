@@ -6,17 +6,29 @@ on:
 
 permissions:
   checks: write
+  actions: read
   pull-requests: read
   contents: read
 
 jobs:
   evaluate:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     name: Review-Readiness Shadow Gate
     runs-on: ubuntu-latest
     steps:
-      - name: PatchGate beta shadow gate
-        uses: daichunghy/patchgate@d8c67a848a95d456707e6c580a43e4e56e6071a0
+      - name: Run the verified security candidate in shadow mode
+        id: patchgate
+        uses: daichunghy/patchgate@2797d3e10a1eed4bc70e48ff696ed8e2dde1d1aa
         with:
           fail-on: never
           create-check-run: true
           github-token: ${{ github.token }}
+      - name: Assert incomplete native-control evidence fails closed
+        env:
+          PATCHGATE_STATUS: ${{ steps.patchgate.outputs.status }}
+        run: |
+          if [ "$PATCHGATE_STATUS" != "evidence_missing" ]; then
+            printf 'Expected evidence_missing; received %s\n' "$PATCHGATE_STATUS" >&2
+            exit 1
+          fi
+          printf 'Observed the expected non-ready status: %s\n' "$PATCHGATE_STATUS"
