@@ -16,6 +16,39 @@ jobs:
     name: Review-Readiness Shadow Gate
     runs-on: ubuntu-latest
     steps:
+      - name: Inspect same-head check visibility before Action
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          cat > "$RUNNER_TEMP/patchgate-check-probe.cjs" <<'EOF'
+          (async () => {
+            const phase = process.argv[2];
+            const head = process.env.PR_HEAD;
+            if (!/^[a-f0-9]{40}$/.test(head ?? "")) throw new Error("Invalid head SHA");
+            const base = "https://api.github.com/repos/" + process.env.GITHUB_REPOSITORY + "/commits/" + head + "/check-runs";
+            for (const filter of ["all", "latest"]) {
+              const query = new URLSearchParams({check_name:"PatchGate Review Gate", filter, per_page:"100"});
+              const res = await fetch(base + "?" + query, {
+                redirect: "error",
+                headers: {
+                  Authorization: "Bearer " + process.env.GH_TOKEN,
+                  Accept: "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2026-03-10",
+                  "User-Agent": "patchgate-consumer-smoke"
+                }
+              });
+              if (!res.ok) throw new Error("Check lookup failed: HTTP " + res.status);
+              const body = await res.json();
+              const checks = body.check_runs.filter(c => c.name === "PatchGate Review Gate" && c.head_sha === head && c.app?.slug === "github-actions");
+              console.log(JSON.stringify({phase, filter, total:body.total_count, matches:checks.map(c => ({id:c.id, app:c.app?.id, suite:c.check_suite?.id, conclusion:c.conclusion}))}));
+              if (phase === "after" && filter === "all" && (checks.length !== 1 || checks[0].conclusion !== "neutral")) {
+                throw new Error("Expected exactly one neutral same-head PatchGate check");
+              }
+            }
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          EOF
+          node "$RUNNER_TEMP/patchgate-check-probe.cjs" before
       - name: Run the verified security candidate in shadow mode
         id: patchgate
         uses: daichunghy/patchgate@2797d3e10a1eed4bc70e48ff696ed8e2dde1d1aa
@@ -32,3 +65,8 @@ jobs:
             exit 1
           fi
           printf 'Observed the expected non-ready status: %s\n' "$PATCHGATE_STATUS"
+      - name: Assert a single neutral Check Run exists on the exact head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node "$RUNNER_TEMP/patchgate-check-probe.cjs" after
